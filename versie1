@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escape Room: het geheim van Professor Pythagoras</title>
+<style>
+:root{--bg:#0b1220;--panel:#141f33;--ink:#e8eefc;--mute:#8fa3c4;--neon:#2de2e6;--amb:#ffb703;--ok:#3ddc84;--bad:#ff4d6d;--line:#2a3d63;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1b2a4d,var(--bg)) fixed;color:var(--ink);font:18px/1.45 system-ui,"Segoe UI",Arial,sans-serif;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:4px 16px 40px}
+h1{font-size:26px;margin:8px 0 10px}
+#hud{position:sticky;top:0;z-index:5}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:760px;margin:0 auto;padding:10px 16px;background:rgba(11,18,32,.94);border-bottom:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+.code b{display:inline-block;width:38px;height:46px;line-height:26px;text-align:center;margin-left:4px;border:2px solid var(--neon);border-radius:6px;color:var(--neon);background:#0a1a2a;vertical-align:middle}.code small{display:block;font-size:12px;line-height:18px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:12px;box-shadow:0 0 24px rgba(45,226,230,.08)}
+.c{text-align:center}
+.tag{display:inline-block;color:#0b1220;background:var(--amb);font-weight:800;letter-spacing:3px;padding:2px 12px;border-radius:6px;font-size:14px}
+.rules{text-align:left;list-style:none;padding:0;margin:12px 0}.rules li{margin:8px 0}
+.zone h2{display:flex;justify-content:space-between;align-items:center;font-size:19px;margin:18px 0 8px;color:var(--neon)}
+.dg{min-width:36px;text-align:center;border:2px dashed var(--amb);border-radius:6px;color:var(--amb)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;font:inherit;color:inherit;cursor:pointer}
+.tile:hover:not(:disabled){border-color:var(--neon);box-shadow:0 0 14px rgba(45,226,230,.3)}
+.tile .em{font-size:30px;display:block}.tile b{font-size:15px}
+.tile.open{opacity:.55;border-color:var(--ok)}
+.btn{font:inherit;font-weight:700;background:var(--neon);color:#06202a;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;margin-top:12px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.door{font-size:20px;margin-top:22px}
+.tile.key{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px}
+.tile.key.ready{border-color:var(--amb);box-shadow:0 0 16px rgba(255,183,3,.35)}
+.tile.key:disabled:not(.open){opacity:.5;cursor:not-allowed}
+.rm{color:var(--mute);font-size:15px}
+.dots{display:flex;gap:6px;margin:8px 0 10px}.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}.dots i.ok{background:var(--ok)}.dots i.cur{background:var(--amb)}
+.q{font-size:21px;font-weight:700;margin:6px 0 10px}
+.fig{text-align:center;margin:8px 0}.fig svg{max-width:100%;height:auto}
+.opts{display:grid;gap:10px;margin-top:10px}.opts:has(svg){grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.opt{font:inherit;color:inherit;background:#0e1830;border:3px solid var(--line);border-radius:14px;padding:12px;text-align:left;cursor:pointer;min-height:52px}
+.opt svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.opt:hover:not(:disabled){border-color:var(--neon)}
+.opt.ok{border-color:var(--ok);background:#11382a}
+.opt.no{border-color:var(--bad);background:#3a1522;opacity:.55;text-decoration:line-through}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;background:#0e1830;display:none;text-align:left}
+.fb.good{border-left:5px solid var(--ok)}.fb.bad{border-left:5px solid var(--bad)}
+.big{font-size:56px}
+.found{margin:14px 0;padding:12px;border:2px dashed var(--amb);border-radius:12px;color:var(--amb)}
+.found b{display:block;font-size:48px;color:var(--neon)}.found small{display:block;color:var(--mute)}
+#cd{font:inherit;font-size:32px;letter-spacing:12px;text-align:center;width:200px;background:#0a1a2a;color:var(--neon);border:2px solid var(--neon);border-radius:10px;padding:8px}
+.medal{font-size:26px;font-weight:800;color:var(--amb);margin:8px 0}
+.tips{text-align:left;border:2px dashed var(--amb);border-radius:12px;padding:10px 14px;margin:12px 0;color:var(--amb)}.tips ol{margin:6px 0 0;padding-left:22px;color:var(--ink)}
+.zl{text-align:left;margin:10px 0;line-height:1.7}.zl b{color:var(--neon);display:inline-block;min-width:22px}
+.safe{max-width:440px;margin:16px auto;padding:26px 22px 20px;border-radius:24px;border:6px solid #7a889e;background:radial-gradient(circle at 14px 14px,#c3ccda 0 4px,transparent 5px),radial-gradient(circle at calc(100% - 14px) 14px,#c3ccda 0 4px,transparent 5px),radial-gradient(circle at 14px calc(100% - 14px),#c3ccda 0 4px,transparent 5px),radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#c3ccda 0 4px,transparent 5px),linear-gradient(145deg,#56637a,#2f394c 55%,#1c2330);box-shadow:inset 0 0 0 3px #1c2330,0 10px 30px rgba(0,0,0,.55)}
+.cells{background:#050d14;border:3px solid #1c2330;border-radius:12px;padding:12px 6px}
+.cell{font:700 40px monospace;width:56px;height:70px;text-align:center;margin:0 4px;background:#06121c;color:var(--neon);border:3px solid #7a889e;border-radius:8px;padding:0}
+.cell:focus{outline:none;border-color:var(--amb);box-shadow:0 0 12px rgba(255,183,3,.5)}
+.sb{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.handle{background:linear-gradient(#ffd166,#e09f00);color:#2b1b00;border:3px solid #8a6200;border-radius:30px;padding:12px 22px;font:800 18px system-ui;cursor:pointer}
+.tbar{display:flex;justify-content:space-between;align-items:center;background:var(--amb);color:#1b1200;font-weight:800;padding:6px 16px}.tbar button{font:inherit;font-weight:800;background:#1b1200;color:var(--amb);border:0;border-radius:8px;padding:4px 12px;cursor:pointer}
+.tmb{font-size:18px;background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:inherit;padding:2px 8px;margin-left:6px}
+.tl{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;margin-top:14px}
+.tgrid{display:grid;gap:8px;margin-top:10px}.tgrid .btn{margin-top:0}
+.tpin{font:inherit;font-size:22px;text-align:center;background:#0a1a2a;color:var(--neon);border:2px solid var(--neon);border-radius:10px;padding:8px;width:260px}
+details{background:var(--panel);border:2px solid var(--line);border-radius:12px;margin:8px 0;padding:8px 12px}summary{cursor:pointer;font-weight:700}
+.zh{color:var(--neon);font-size:19px;margin:18px 0 6px}.tq{border-top:1px solid var(--line);padding:10px 0;text-align:left}
+.opt.tch{outline:3px dashed var(--amb)}.opt.tch::after{content:' ✔';color:var(--amb);font-weight:800}
+.opts.tv .opt{cursor:default;min-height:0}
+.rl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px}.rl div{background:#0e1830;border:2px solid var(--line);border-radius:12px;padding:10px 8px;font-size:15px}.rl span{display:block;font-size:30px}
+@media(max-width:420px){.rl{grid-template-columns:1fr}}
+</style></head><body><div id="hud"></div><main id="app"></main>
+<script>
+const $=id=>document.getElementById(id);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const W=c=>`<svg viewBox="0 0 120 80" width="170" role="img">${c}</svg>`;
+const ST='stroke="#0077b6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const ln=(a,b,c,d,x='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" ${ST} ${x}/>`;
+const FG={hor:W(ln(10,40,110,40)),ver:W(ln(60,6,60,74)),sch:W(ln(15,68,105,12)),
+gebr:W(`<polyline points="10,60 35,20 60,55 85,15 110,50" ${ST}/>`),
+gebo:W(`<path d="M8 50 C30 0 50 80 70 40 S100 20 112 40" ${ST}/>`),
+gGebo:W(`<ellipse cx="60" cy="40" rx="45" ry="26" ${ST}/>`),
+gGebr:W(`<polygon points="20,60 30,20 95,15 105,55" ${ST}/>`)};
+const pair=(a,b,c,d,e,f,g,h)=>W(ln(a,b,c,d)+ln(e,f,g,h,'stroke="#d62839"'));
+const PAIR={ev:pair(10,25,110,25,10,55,110,55),sn:pair(15,10,105,70,15,70,105,10),lo:pair(10,40,110,40,60,6,60,74)};
+function grid(x,y){let s='';for(let i=0;i<=6;i++)s+=`<line x1="${20+i*20}" y1="10" x2="${20+i*20}" y2="110" stroke="#999" />`;
+for(let j=0;j<=5;j++)s+=`<line x1="20" y1="${10+j*20}" x2="140" y2="${10+j*20}" stroke="#999"/>`;
+'ABCDEF'.split('').forEach((l,i)=>s+=`<text x="${30+i*20}" y="125" font-size="11" text-anchor="middle" fill="currentColor">${l}</text>`);
+for(let j=1;j<=5;j++)s+=`<text x="12" y="${14+(5-j)*20+8}" font-size="11" text-anchor="middle" fill="currentColor">${j}</text>`;
+s+=`<text x="${30+(x-1)*20}" y="${10+(5-y)*20+16}" font-size="16" text-anchor="middle">😀</text>`;
+return `<svg viewBox="0 0 150 130" width="230" role="img">${s}</svg>`}
+const TX=(x,y,t,o='',z=10,a='middle')=>`<text x="${x}" y="${y}" font-size="${z}" fill="currentColor" text-anchor="${a}" ${o}>${t}</text>`;
+const TT=t=>TX(160,12,t,'font-weight="700"',12);
+const AX=(top,step,t)=>{let s=TT(t);for(let g=0;g<=top;g+=step){const y=150-g/top*120;s+=`<line x1="34" y1="${y}" x2="310" y2="${y}" stroke="#999" stroke-width=".5"/>`+TX(28,y+3,g,'',10,'end')}return s};
+const SV=(s,h)=>`<svg viewBox="0 0 320 ${h||175}" width="380" role="img">${s}</svg>`;
+const BAR=(l,v,t)=>{const sw=276/l.length;let s=AX(40,5,t);v.forEach((x,i)=>{const h=x/40*120;s+=`<rect x="${34+i*sw+sw*.2}" y="${150-h}" width="${sw*.6}" height="${h}" fill="#7b6fd0"/>`+TX(34+i*sw+sw/2,164,l[i],'',9)});return SV(s)};
+const LINE=(l,v,t)=>{const sw=276/l.length;let s=AX(40,5,t),p=[];v.forEach((x,i)=>{const cx=34+i*sw+sw/2,cy=150-x/40*120;p.push([cx,cy]);s+=TX(cx,164,l[i])});s+=`<polyline points="${p.map(q=>q.join(',')).join(' ')}" stroke="#0077b6" stroke-width="3" fill="none"/>`;p.forEach(q=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#d62839"/>`);return SV(s)};
+const DOT=(l,v,t)=>{const sw=300/l.length;let s=TT(t);v.forEach((x,i)=>{const cx=10+i*sw+sw/2;for(let k=0;k<x;k++)s+=`<circle cx="${cx}" cy="${130-k*16}" r="7" fill="#0077b6"/>`;s+=TX(cx,160,l[i])});s+=`<line x1="5" y1="140" x2="315" y2="140" stroke="#999"/>`;return SV(s)};
+const PIE=(parts,t)=>{let s=TT(t),a=-Math.PI/2;parts.forEach(q=>{const b=a+q.p/100*2*Math.PI,P=(r,z)=>[160+r*Math.cos(z),92+r*Math.sin(z)],A=P(68,a),B=P(68,b),M=P(42,(a+b)/2);s+=`<path d="M160 92 L${A} A68 68 0 ${q.p>=50?1:0} 1 ${B} Z" fill="${q.c}" stroke="#fff" stroke-width="2"/>`+TX(M[0],M[1],q.n,'font-weight="700" style="fill:'+(q.d||'#fff')+'"',11)+TX(M[0],M[1]+13,q.p+'%','font-weight="700" style="fill:'+(q.d||'#fff')+'"',11);a=b});return SV(s,170)};
+const PIC=(l,v,t)=>{let s=TT(t);v.forEach((x,i)=>{const bx=20+i*75;s+=TX(bx+30,50,'🔥','',26)+`<rect x="${bx}" y="58" width="60" height="45" fill="none" stroke="#0077b6" stroke-width="3" rx="4"/>`+TX(bx+30,88,x,'font-weight="700"',20)+TX(bx+30,120,l[i],'',12)});return SV(s,130)};
+const SPL=["voetbal","volleybal","basketbal","fietsen","zwemmen","skeeleren"],SPB=BAR(SPL,[15,10,40,20,25,5],"Keuze sportdag (aantal leerlingen)");
+const FR=PIE([{n:"appel",p:50,c:"#3f7fc0"},{n:"peer",p:35,c:"#b84a4a"},{n:"banaan",p:15,c:"#ffe45c",d:"#222"}],"Keuze fruit");
+const CH=DOT(["paprika","naturel","grills","bugles","pepper"],[4,1,6,3,2],"Lekkerste chips (aantal kinderen)");
+const LD=LINE(["2018","2019","2020","2021","2022","2023"],[20,25,35,15,30,25],"Leerlingen gestart in 1B");
+const BR=PIC(["2019","2020","2021","2022"],[69,57,77,53],"Slachtoffers bij woningbranden");
+const Q=(q,a,w,e,f)=>({q,a,w,e,f});
+const cr=(u,v)=>u[0]*v[1]-u[1]*v[0];
+const SCENE=sc=>{const E=sc.eye,A=sc.A,B=sc.B,d=P=>[P[0]-E[0],P[1]-E[1]],dA=d(A),dB=d(B),s=Math.sign(cr(dA,dB));
+const inn=o=>{const v=d([o.x,o.y]);return s*cr(dA,v)>0&&s*cr(v,dB)>0};
+const ext=P=>{const t=(15-E[1])/(P[1]-E[1]);return[E[0]+(P[0]-E[0])*t,15]};
+const A2=ext(A),B2=ext(B);
+let g="<rect width='320' height='210' fill='#eaf3ff' rx='8'/>";
+if(sc.wall)g+=`<rect y='100' width='320' height='110' fill='#fff3d6'/><rect y='96' width='${A[0]}' height='8' fill='#8b5a2b'/><rect x='${B[0]}' y='96' width='${320-B[0]}' height='8' fill='#8b5a2b'/>`+TX(300,14,'buiten','',10,'end')+TX(300,206,'klas','',10,'end');
+const RY=`<polygon points='${E} ${A2} ${B2}' fill='rgba(214,40,57,.15)'/><line x1='${E[0]}' y1='${E[1]}' x2='${A2[0]}' y2='${A2[1]}' stroke='#d62839' stroke-width='2'/><line x1='${E[0]}' y1='${E[1]}' x2='${B2[0]}' y2='${B2[1]}' stroke='#d62839' stroke-width='2'/>`;
+sc.objs.forEach(o=>g+=TX(o.x,o.y+6,o.e,'',24)+TX(o.x,o.y+20,o.l,'',9));
+g+=TX(E[0],E[1]+8,'🧑','',26)+TX(E[0],E[1]+24,sc.who,"font-weight='700'",11);
+const SVG=h=>`<svg viewBox='0 0 320 210' width='380' style='color:#1d2b3a' role='img'>${h}</svg>`;return{svg:SVG(g),svg2:SVG(g.replace('<text',m=>RY+m)),vis:sc.objs.filter(inn),hid:sc.objs.filter(o=>!inn(o))}};
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const KQ=sc=>{const r=SCENE(sc),w=sc.who,out=[];const Qx=(...a)=>Object.assign(Q(...a),{x:r.svg2});
+sc.objs.forEach(o=>{const v=r.vis.includes(o);out.push(Qx(`Ziet ${w} ${o.n}?`,v?'ja':'nee',[v?'nee':'ja'],`${cap(o.n)} ligt ${v?'':'niet '}tussen de kijklijnen.`,r.svg))});
+const c=r.vis.length;
+out.push(Qx(`Hoeveel voorwerpen ziet ${w}?`,''+c,sh([0,1,2,3,4,5].filter(x=>x!=c&&x<=sc.objs.length)).slice(0,3).map(String),'Tel de voorwerpen die tussen de kijklijnen liggen.',r.svg));
+if(c==1)out.push(Qx(`Wat ziet ${w}?`,r.vis[0].n,r.hid.map(o=>o.n).slice(0,3),'Alleen wat tussen de kijklijnen ligt, kun je zien.',r.svg));
+return out};
+const WO=(t,b,k)=>[{e:'⛺',l:'tent',n:'de tent',x:t[0],y:t[1]},{e:'⚽',l:'bal',n:'de bal',x:b[0],y:b[1]},{e:'🪑',l:'bank',n:'de bank',x:290,y:60},{e:'🚲',l:'fiets',n:'de fiets',x:k[0],y:k[1]}];
+const KS=[
+...KQ({who:'Bram',eye:[160,180],A:[100,100],B:[220,100],wall:1,objs:WO([240,45],[120,55],[160,70])}),
+...KQ({who:'Lena',eye:[80,180],A:[120,100],B:[200,100],wall:1,objs:WO([200,45],[60,50],[170,70])}),
+...KQ({who:'Sam',eye:[240,180],A:[120,100],B:[200,100],wall:1,objs:WO([200,45],[90,50],[150,70])}),
+...KQ({who:'Noor',eye:[160,180],A:[140,100],B:[180,100],wall:1,objs:WO([240,45],[90,50],[160,70])})];
+const CL={b:'#1d6fb8',r:'#e63946',y:'#f4c20d'};
+const G2=rows=>{const C=rows[0].length,R=rows.length,s=24;let g='';rows.forEach((r,i)=>r.forEach((k,j)=>g+=`<rect x='${2+j*s}' y='${2+i*s}' width='${s}' height='${s}' fill='${k?CL[k]:'#fff'}' stroke='#444' stroke-width='1.5'/>`));return `<svg viewBox='0 0 ${C*s+4} ${R*s+4}' width='${C*s+4}' role='img'>${g}</svg>`};
+const HH=S=>Math.max(...S.flat().map(c=>c.length));
+const ISO=S=>{const D=S.length,W=S[0].length,H=HH(S),s=26,ox=8,by=H*s+D*s/2+6;let g='';
+for(let d=D-1;d>=0;d--)for(let z=0;z<H;z++)for(let x=0;x<W;x++){const k=S[d][x][z];if(!k)continue;const px=ox+x*s+d*s/2,py=by-(z+1)*s-d*s/2,c=CL[k],P=(pts,o)=>`<polygon points='${pts}' fill='${c}' stroke='#222' stroke-width='1'/>`+(o?`<polygon points='${pts}' fill='${o}'/>`:'');
+g+=P(`${px},${py} ${px+s},${py} ${px+s},${py+s} ${px},${py+s}`)+P(`${px},${py} ${px+s},${py} ${px+s+s/2},${py-s/2} ${px+s/2},${py-s/2}`,'rgba(255,255,255,.4)')+P(`${px+s},${py} ${px+s+s/2},${py-s/2} ${px+s+s/2},${py+s/2} ${px+s},${py+s}`,'rgba(0,0,0,.3)')}
+g+=TX(ox+W*s/2,by+20,'↑ vooraanzicht','',12);
+const w=ox+W*s+D*s/2+8;return `<svg viewBox='0 0 ${w} ${by+28}' width='${w*1.3}' role='img'>${g}</svg>`};
+const VW=S=>{const D=S.length,W=S[0].length,H=HH(S);
+const lv=(get,C)=>{const rows=[];for(let z=H-1;z>=0;z--){const r=[];for(let c=0;c<C;c++)r.push(get(c,z)||null);rows.push(r)}return rows};
+const fd=(d,x,z)=>S[d][x][z];
+const BA=[];for(let d=D-1;d>=0;d--)BA.push(S[d].map(c=>c[c.length-1]||null));
+return{VA:lv((c,z)=>{for(let d=0;d<D;d++)if(fd(d,c,z))return fd(d,c,z)},W),
+AA:lv((c,z)=>{const x=W-1-c;for(let d=D-1;d>=0;d--)if(fd(d,x,z))return fd(d,x,z)},W),
+LZA:lv((c,z)=>{const d=D-1-c;for(let x=0;x<W;x++)if(fd(d,x,z))return fd(d,x,z)},D),
+RZA:lv((c,z)=>{for(let x=W-1;x>=0;x--)if(fd(c,x,z))return fd(c,x,z)},D),BA}};
+const AQ=S=>{const iso=ISO(S),v=VW(S),g={};for(const k in v)g[k]=G2(v[k]);
+const mk=(key,name,e)=>{const cand=[...new Set(['VA','AA','LZA','RZA','BA'].filter(k=>k!=key).map(k=>g[k]))].filter(x=>x!==g[key]);return Q(`Welk is het ${name} van deze blokkenstapeling?`,g[key],sh(cand).slice(0,2),e,iso)};
+return[mk('VA','vooraanzicht','Bij het vooraanzicht kijk je vanuit de pijl naar de stapeling. Wat vooraan staat, bedekt wat erachter staat.'),
+mk('BA','bovenaanzicht','Bij het bovenaanzicht kijk je van boven en zie je de bovenkant van elke stapel. Wat vooraan staat, tekenen we onderaan.'),
+mk('LZA','linkerzijaanzicht','Bij het linkerzijaanzicht sta je links van de stapeling. Wat vooraan staat, komt rechts in je tekening.')]};
+const AS=[
+...AQ([[['b'],['b','r'],['b','b']],[[],['b'],['y','b']]]),
+...AQ([[['b'],['r'],[]],[['b','b'],['b'],['r']],[[],['y'],['y','r']]]),
+...AQ([[['r'],['b','b'],[]],[['b'],['b'],['b','r']]]),
+...AQ([[['b'],[],['b','y'],['r']],[['b','b'],['b'],['y'],[]]])];
+const RS=c=>`<svg viewBox='0 0 160 140' width='260' role='img'>${c}</svg>`;
+const SK=" stroke='#222' stroke-width='1.5' stroke-linejoin='round'",OR='#f4a261',LI='rgba(255,255,255,.4)',DK='rgba(0,0,0,.28)';
+const PG=(p,o)=>`<polygon points='${p}' fill='${OR}'${SK}/>`+(o?`<polygon points='${p}' fill='${o}'/>`:'');
+const BX=(w,h,dp)=>{const y=125-h,k=dp*.7;return PG(`20,${y} ${20+w},${y} ${20+w},125 20,125`)+PG(`20,${y} ${20+w},${y} ${20+w+dp},${y-k} ${20+dp},${y-k}`,LI)+PG(`${20+w},${y} ${20+w+dp},${y-k} ${20+w+dp},${125-k} ${20+w},125`,DK)};
+const RQ=[
+['kubus',RS(BX(70,70,30)),['balk','piramide','bol'],'Een kubus heeft zes even grote vierkante vlakken.'],
+['balk',RS(BX(55,85,28)),['kubus','piramide','cilinder'],'Een balk heeft zes rechthoekige vlakken. Bij een kubus zijn ze allemaal vierkant.'],
+['cilinder',RS(`<path d='M35 40 L35 105 A45 14 0 0 0 125 105 L125 40 Z' fill='${OR}'${SK}/><ellipse cx='80' cy='40' rx='45' ry='14' fill='${OR}'${SK}/><ellipse cx='80' cy='40' rx='45' ry='14' fill='${LI}'/>`),['kegel','bol','balk'],'Een cilinder heeft twee cirkelvormige vlakken en een gebogen zijde.'],
+['kegel',RS(`<path d='M35 108 L80 12 L125 108 A45 14 0 0 1 35 108 Z' fill='${OR}'${SK}/><path d='M80 12 L125 108 A45 14 0 0 1 100 120 Z' fill='${DK}'/>`),['piramide','cilinder','bol'],'Een kegel heeft een cirkelvormig grondvlak en een gebogen zijde die uitloopt in een punt.'],
+['piramide',RS(`<polygon points='82,14 105,118 135,98' fill='${OR}'${SK}/><polygon points='82,14 105,118 135,98' fill='${DK}'/><polygon points='82,14 30,118 105,118' fill='${OR}'${SK}/>`),['kegel','kubus','balk'],'Een piramide heeft een grondvlak en driehoekige zijvlakken die in één punt samenkomen.'],
+['bol',RS(`<defs><radialGradient id='gb' cx='35%' cy='30%' r='75%'><stop offset='0' stop-color='#ffd9b3'/><stop offset='1' stop-color='#e76f51'/></radialGradient></defs><circle cx='80' cy='70' r='55' fill='url(#gb)'${SK}/>`),['cilinder','kegel','kubus'],'Een bol is helemaal rond en heeft geen hoeken of vlakke zijden.']
+].map(([a,f,w,e])=>Q('Welke ruimtefiguur is dit?',a,w,e,f));
+const VF=(p,f)=>`<svg viewBox='0 0 160 120' width='260' role='img'>${p.includes('|')?`<circle cx='80' cy='60' r='50' fill='${f}' stroke='#222' stroke-width='2.5'/>`:`<polygon points='${p}' fill='${f}' stroke='#222' stroke-width='2.5' stroke-linejoin='round'/>`}</svg>`;
+const VQ=[
+['driehoek','20,105 135,105 90,15','#f4a261',['trapezium','cirkel','vierkant'],'Een driehoek heeft 3 zijden en 3 hoeken.'],
+['trapezium','25,100 135,100 105,25 60,25','#4ea8de',['parallellogram','driehoek','rechthoek'],'Een vierhoek met maar 1 paar evenwijdige zijden is een trapezium.'],
+['parallellogram','20,100 105,100 140,25 55,25','#9b7fd4',['trapezium','rechthoek','ruit'],'Een vierhoek met 2 paar evenwijdige zijden, zonder rechte hoeken, is een parallellogram.'],
+['ruit','80,25 145,60 80,95 15,60','#5fbf8f',['vierkant','parallellogram','trapezium'],'Een vierhoek met 4 even lange zijden, maar zonder rechte hoeken, is een ruit.'],
+['rechthoek','20,30 140,30 140,90 20,90','#e76f51',['vierkant','parallellogram','trapezium'],'Een vierhoek met 4 rechte hoeken, maar niet alle zijden even lang, is een rechthoek.'],
+['vierkant','40,15 120,15 120,95 40,95','#f2c94c',['rechthoek','ruit','trapezium'],'Een vierhoek met 4 rechte hoeken ÉÉN 4 even lange zijden is een vierkant.'],
+['cirkel','|','#4ea8de',['driehoek','ruit','vierkant'],'Een cirkel is helemaal rond en heeft geen hoekpunten.']
+].map(([a,p,f,w,e])=>Q('Welke vlakke figuur is dit? Kies de best passende naam.',a,w,e,VF(p,f)));
+const VG=c=>`<svg viewBox='0 0 160 120' width='260' role='img'>${c}</svg>`,SKV=" stroke='#222' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'";
+const VV=[
+['ja',`<polygon points='80,10 140,52 118,108 42,108 20,52' fill='#9b7fd4'${SKV}/>`,'Dit is een veelhoek: een gesloten figuur met enkel rechte zijden.'],
+['ja',`<polygon points='25,35 85,12 140,40 125,95 70,108 30,85' fill='#5fbf8f'${SKV}/>`,'Dit is een veelhoek: een gesloten figuur met enkel rechte zijden. De zijden mogen verschillend lang zijn.'],
+['nee',`<polyline points='30,100 30,30 110,25 135,75 85,100' fill='none'${SKV}/>`,'Geen veelhoek: de figuur is niet gesloten, er zit een opening in.'],
+['nee',`<path d='M20 90 L140 90 A60 60 0 0 0 20 90 Z' fill='#f4a261'${SKV}/>`,'Geen veelhoek: een van de zijden is gebogen. Een veelhoek heeft enkel rechte zijden.']
+].map(([a,f,e])=>Q('Is dit een veelhoek?',a,[a=='ja'?'nee':'ja'],e,VG(f)));
+const KB=(()=>{const s=70,ox=25,by=125,pr=p=>[ox+p[0]*s+p[1]*s/2,by-p[2]*s-p[1]*s/2];
+const V=[];for(const x of[0,1])for(const y of[0,1])for(const z of[0,1])V.push([x,y,z]);
+const ed=[];V.forEach((a,i)=>V.forEach((b,j)=>{if(j>i&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])==1)ed.push([a,b])}));
+const hid=(a,b)=>[a,b].some(p=>p[0]==0&&p[1]==1&&p[2]==0);
+const base=ed.map(([a,b])=>{const A=pr(a),B=pr(b);return `<line x1='${A[0]}' y1='${A[1]}' x2='${B[0]}' y2='${B[1]}' stroke='#888' stroke-width='2'${hid(a,b)?` stroke-dasharray='5 4'`:''}/>`}).join('');
+const D=(a,b)=>[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
+const cl=(d1,d2,w)=>{const c=[d1[1]*d2[2]-d1[2]*d2[1],d1[2]*d2[0]-d1[0]*d2[2],d1[0]*d2[1]-d1[1]*d2[0]];if(!c[0]&&!c[1]&&!c[2])return'evenwijdig';if(w[0]*c[0]+w[1]*c[1]+w[2]*c[2])return'kruisend';return d1[0]*d2[0]+d1[1]*d2[1]+d1[2]*d2[2]?'snijdend':'loodrecht'};
+const EX={evenwijdig:'De rechten hebben dezelfde richting en snijden elkaar nooit: ze zijn evenwijdig.',loodrecht:'De rechten snijden elkaar en maken een rechte hoek: ze staan loodrecht op elkaar.',snijdend:'De rechten snijden elkaar, maar niet onder een rechte hoek: ze zijn snijdend.',kruisend:'De rechten liggen niet in hetzelfde vlak en hebben geen snijpunt: ze zijn kruisend.'};
+const line=(p,q,col,t)=>{const A=pr(p),B=pr(q);return `<line x1='${A[0]}' y1='${A[1]}' x2='${B[0]}' y2='${B[1]}' stroke='${col}' stroke-width='5' stroke-linecap='round'/>`+TX((A[0]+B[0])/2+12,(A[1]+B[1])/2-8,t,`font-weight='700' style='fill:${col}'`,15)};
+return[[[0,0,0],[1,0,0],[0,1,1],[1,1,1]],[[0,0,0],[0,0,1],[0,0,0],[1,0,0]],[[0,0,1],[1,0,1],[1,1,0],[1,1,1]],[[0,0,0],[1,0,1],[0,0,0],[1,0,0]],[[1,0,0],[1,1,0],[0,0,1],[1,0,1]],[[0,0,0],[0,0,1],[1,1,0],[1,1,1]],[[1,0,1],[1,1,1],[1,0,1],[1,0,0]],[[0,0,1],[1,1,1],[0,0,1],[0,1,1]]].map(([a1,a2,b1,b2])=>{const cls=cl(D(a1,a2),D(b1,b2),D(a1,b1));
+return Q('Hoe liggen de rechten a (rood) en b (blauw) op deze kubus?',cls,['evenwijdig','snijdend','loodrecht','kruisend'].filter(x=>x!=cls),EX[cls],`<svg viewBox='0 0 160 150' width='260' role='img'>${base}${line(a1,a2,'#d62839','a')}${line(b1,b2,'#1d6fb8','b')}</svg>`)})})();
+const T=[
+{n:"Soorten getallen",em:"🔢",q:[
+Q("Welk getal is geen geheel getal?","3,5",["12","−4","0"],"Een geheel getal heeft geen komma. 3,5 is een kommagetal."),
+Q("De wortels zitten 5 meter onder de grond. Welk getal hoort erbij?","−5",["5","0,5","50"],"Onder de grond = onder nul = negatief."),
+Q("Welk getal is zowel positief als negatief?","0",["1","−1","10"],"Nul is het enige getal dat positief én negatief is."),
+Q("Hoe noem je getallen met een komma?","decimale getallen",["negatieve getallen","gehele getallen","positieve getallen"],"Getallen met een komma zijn decimale getallen of kommagetallen."),
+Q("Welk getal is een positief decimaal getal?","4,10",["−3,05","4","−4"],"Positief = groter dan nul, decimaal = met een komma.")]},
+{n:"Getallenas",em:"📏",q:[
+Q("Wat is de oorsprong op een getallenas?","0",["1","−1","10"],"Het getal 0 is de oorsprong, de afstand van 0 tot 1 is de eenheid."),
+Q("Welk getal ligt tussen 1 en 2?","1,5",["0,5","2,5","−1,5"],"Halverwege 1 en 2 ligt 1,5."),
+Q("Op de getallenas staat: 0, 8, 16, … Welk getal komt daarna?","24",["20","32","18"],"Telkens 8 erbij: 16 + 8 = 24."),
+Q("Welk getal staat links van 0, vlak naast 0?","−1",["1","−10","0,1"],"Naar links worden getallen kleiner: negatieve getallen."),
+Q("Wat is 1 : 4?","0,25",["0,4","0,14","4"],"1 : 4 = 0,25.")]},
+{n:"Ordenen",em:"⚖️",q:[
+Q("8 647 … 8 467","&gt;",["&lt;","="],"8 647 is groter dan 8 467. De bek van het symbool staat open naar het grootste getal.",null),
+Q("10,25 … 10,5","&lt;",["&gt;","="],"Zorg voor evenveel cijfers na de komma: 10,5 is hetzelfde als 10,50. En 25 is kleiner dan 50."),
+Q("−2 … 0","&lt;",["&gt;","="],"Naar rechts op de getallenas worden getallen groter. −2 ligt links van 0."),
+Q("Welke temperatuur is het koudst?","−10 °C",["−7 °C","0 °C","5 °C"],"Hoe verder links op de getallenas, hoe kouder."),
+Q("363,7 … 363,70","=",["&lt;","&gt;"],"Een nul achteraan een kommagetal verandert niets.")]},
+{n:"Afronden",em:"🎯",q:[
+Q("Rond 23 af op een tiental.","20",["30","25","10"],"Het cijfer van de eenheden is 3, dus naar beneden."),
+Q("Rond 75 af op een tiental.","80",["70","75","100"],"Precies in het midden? Dan rond je naar boven af."),
+Q("Rond 17,8 af op de eenheid.","18",["17","17,8","20"],"Het cijfer na de komma is 8, dus naar boven."),
+Q("Rond 45,57 af op een tiende.","45,6",["45,5","45,57","46"],"Het cijfer van de honderdsten is 7, dus naar boven."),
+Q("Rond 95,0586 af op een honderdste.","95,06",["95,05","95,1","95"],"Het cijfer van de duizendsten is 8, dus naar boven."),
+Q("Rond 388 af op een honderdtal.","400",["300","390","380"],"Het cijfer van de tientallen is 8, dus naar boven.")]},
+{n:"Diagrammen",em:"📊",q:[
+Q("Wat is de populairste sport op de sportdag?","basketbal",["voetbal","zwemmen","fietsen"],"De hoogste staaf hoort bij basketbal.",SPB),
+Q("Hoeveel leerlingen kiezen zwemmen?","25",["20","24","30"],"Volg de top van de staaf naar links: 25.",SPB),
+Q("Hoeveel leerlingen kiezen voetbal?","15",["10","20","17"],"De staaf van voetbal komt tot 15.",SPB),
+Q("Welke sport kiezen de minste leerlingen?","skeeleren",["volleybal","voetbal","fietsen"],"De laagste staaf is skeeleren (5).",SPB),
+Q("Welk fruit kiezen de meeste leerlingen?","appel",["peer","banaan"],"Het grootste stuk van de cirkel is appel.",FR),
+Q("Kiest de helft van de leerlingen een appel?","ja",["nee"],"Appel is 50 %, dat is de helft.",FR),
+Q("Hoeveel procent kiest voor banaan?","15 %",["35 %","50 %","85 %"],"Lees het percentage in het gele stuk af.",FR),
+Q("Welke chips vinden de meeste kinderen het lekkerst?","grills",["paprika","naturel","bugles"],"Bij grills staan de meeste bollen (6).",CH),
+Q("Hoeveel kinderen kiezen bugles?","3",["2","4","6"],"Tel de bollen boven bugles: 3.",CH),
+Q("Welke chips kiest maar 1 kind?","naturel",["pepper","bugles","paprika"],"Boven naturel staat maar één bol.",CH),
+Q("Hoeveel leerlingen startten in 2020 in 1B?","35",["30","25","40"],"Het punt bij 2020 ligt op de lijn van 35.",LD),
+Q("In welk jaar startten de minste leerlingen?","2021",["2018","2019","2023"],"Het laagste punt is 2021 (15).",LD),
+Q("Hoeveel leerlingen startten in 2023?","25",["20","30","15"],"Het punt bij 2023 ligt op 25.",LD),
+Q("In welk jaar waren er de meeste slachtoffers van woningbranden?","2021",["2019","2020","2022"],"77 is het grootste getal.",BR),
+Q("Hoeveel slachtoffers waren er in 2020?","57",["69","77","53"],"Zoek het huisje onder 2020.",BR)]},
+{n:"Kijklijnen",em:"👀",q:[
+...KS]},
+{n:"Aanzichten",em:"🧸",q:[
+...AS]},
+{n:"Ruimtefiguren",em:"📦",q:[
+...RQ]},
+{n:"Vlakke figuren",em:"🔷",q:[
+...VQ,...VV]},
+{n:"Wiskundetaal",em:"💬",q:[
+Q("In 139 + 72 = 211 heet 211 …","de som",["de term","de optelling","het verschil"],"De uitkomst van een optelling is de som."),
+Q("In 139 + 72 = 211 heet 139 …","een term",["de som","de bewerking","de uitkomst"],"De getallen die je optelt, zijn termen. 139 is dus een term."),
+Q("Vijf meer dan zeventien. Hoeveel is dat?","22",["12","85","2"],"Meer dan = optellen: 17 + 5 = 22."),
+Q("Kirsten weegt 48 kg. Lies is 13 kg zwaarder. Hoeveel weegt Lies?","61 kg",["35 kg","48 kg","62 kg"],"Zwaarder = erbij: 48 + 13 = 61."),
+Q("Jens is 26 cm groter dan Maaike (149 cm). Hoe groot is Jens?","175 cm",["123 cm","165 cm","176 cm"],"Groter = erbij: 149 + 26 = 175.")]},
+{n:"Hoofdrekenen",em:"🧮",q:[
+Q("Bereken: 75 + 22","97",["95","107","96"],"75 + 20 + 2 = 97."),
+Q("Bereken: 54 + 13 + 26","93",["83","103","91"],"54 + 26 = 80, en 80 + 13 = 93."),
+Q("Bereken: 324 + 299","623",["625","613","622"],"324 + 300 − 1 = 623."),
+Q("Bereken: 5,2 + 1,7","6,9",["6,19","7,9","6,8"],"5,2 + 1 + 0,7 = 6,9."),
+Q("Bereken: 63 + 28","91",["81","101","89"],"63 + 20 + 8 = 91."),
+Q("Bereken: 21 + 25 + 29 + 15","90",["80","100","91"],"21 + 29 = 50 en 25 + 15 = 40, samen 90."),
+Q("Bereken: 613 + 199","812",["814","802","811"],"613 + 200 − 1 = 812."),
+Q("Bereken: 36,45 + 8,35","44,80",["44,70","45,80","44,08"],"36,45 + 8 + 0,35 = 44,80."),
+Q("Bereken: 4,3 + 2,65","6,95",["6,68","6,9","7,95"],"Zorg eerst voor evenveel cijfers na de komma: 4,30 + 2,65 = 6,95.")]},
+{n:"Schatten",em:"🔍",q:[
+Q("Schat: € 1 295 + € 485. Ongeveer?","€ 1 800",["€ 1 700","€ 1 900","€ 2 000"],"€ 1 300 + € 500 = € 1 800."),
+Q("Rond af op tientallen en schat: € 248,50 + € 129,45","€ 380",["€ 370","€ 390","€ 400"],"€ 250 + € 130 = € 380."),
+Q("Schat door af te ronden op tientallen: 458 + 327","790",["780","800","770"],"460 + 330 = 790."),
+Q("Mien heeft € 15. Ze koopt chips (€ 0,95), pizza (€ 3,95), stripboek (€ 4,95), cola (€ 2,15), chocomelk (€ 1,45) en appels (€ 1,90). Heeft ze genoeg?","nee",["ja"],"Afgerond: € 1 + € 4 + € 5 + € 2 + € 1,50 + € 2 = € 15,50. Dat is meer dan € 15."),
+Q("Je schat 223 + 475 op ongeveer 700. Je cijfert en vindt 698. Is dat een logisch antwoord?","ja",["nee"],"698 ligt dicht bij je schatting van 700, dus het antwoord is waarschijnlijk juist."),
+Q("Je schat 458 + 327 op ongeveer 790. Je cijfert en vindt 685. Is dat een logisch antwoord?","nee",["ja"],"685 ligt ver van je schatting van 790. Er is waarschijnlijk een fout gemaakt, cijfer opnieuw.")]},
+{n:"Soorten lijnen",em:"〰️",q:[
+Q("Welke lijn is dit?","horizontale rechte lijn",["verticale rechte lijn","schuine rechte lijn","gebogen lijn"],"Een rechte lijn die plat ligt is horizontaal.",FG.hor),
+Q("Welke lijn is dit?","verticale rechte lijn",["horizontale rechte lijn","schuine rechte lijn","gebroken lijn"],"Een rechte lijn recht omhoog is verticaal.",FG.ver),
+Q("Welke lijn is dit?","schuine rechte lijn",["horizontale rechte lijn","verticale rechte lijn","gebogen lijn"],"Niet horizontaal en niet verticaal = schuin.",FG.sch),
+Q("Welke lijn is dit?","open gebroken lijn",["open gebogen lijn","gesloten gebroken lijn","rechte lijn"],"Ze bestaat uit rechte stukken en is niet dicht.",FG.gebr),
+Q("Welke lijn is dit?","open gebogen lijn",["open gebroken lijn","gesloten gebogen lijn","schuine rechte lijn"],"Ze is gebogen en niet dicht.",FG.gebo),
+Q("Welke lijn is dit?","gesloten gebogen lijn",["open gebogen lijn","gesloten gebroken lijn","verticale rechte lijn"],"Ze is gebogen en helemaal dicht.",FG.gGebo),
+Q("Welke lijn is dit?","gesloten gebroken lijn",["gesloten gebogen lijn","open gebroken lijn","horizontale rechte lijn"],"Rechte stukken en helemaal dicht.",FG.gGebr)]},
+{n:"Rechte, halfrechte, lijnstuk",em:"📐",q:[
+Q("Hoeveel grenspunten heeft een rechte?","0",["1","2","3"],"Een rechte is oneindig lang, zonder grenspunten."),
+Q("Hoeveel grenspunten heeft een halfrechte?","1",["0","2","3"],"Een halfrechte start in een grenspunt en gaat oneindig door."),
+Q("Hoeveel grenspunten heeft een lijnstuk?","2",["0","1","3"],"Een lijnstuk start en eindigt in een grenspunt."),
+Q("Welke notatie hoort bij de halfrechte die start in C en door D gaat?","[CD",["[CD]","CD]","CD"],"Haakje open bij het grenspunt C, geen haakje bij het einde."),
+Q("Welke notatie hoort bij het lijnstuk EF?","[EF]",["[EF","EF","EF]"],"Een lijnstuk heeft twee grenspunten: twee vierkante haakjes."),
+Q("Hoeveel rechten kun je tekenen door twee verschillende punten?","precies 1",["geen","2","oneindig veel"],"Door twee verschillende punten gaat precies één rechte.")]},
+{n:"Onderlinge ligging",em:"✖️",q:[
+Q("Hoe liggen deze rechten?","evenwijdig",["snijdend","loodrecht"],"Ze hebben geen enkel punt gemeenschappelijk: a // b.",PAIR.ev),
+Q("Hoe liggen deze rechten?","snijdend",["evenwijdig","kruisend"],"Ze hebben één punt gemeenschappelijk: het snijpunt.",PAIR.sn),
+Q("Hoe liggen deze rechten?","loodrecht",["evenwijdig","kruisend"],"Ze snijden onder een rechte hoek: a ⊥ b.",PAIR.lo),
+Q("Wat betekent het symbool ⊥ ?","staat loodrecht op",["is evenwijdig met","snijdt","kruist"],"a ⊥ b: a staat loodrecht op b."),
+Q("Twee rechten liggen niet in hetzelfde vlak en hebben geen snijpunt. Ze zijn …","kruisend",["snijdend","evenwijdig","loodrecht"],"Dat noem je kruisende rechten, bijvoorbeeld twee poten van een tafel in de ruimte."),
+...KB]},
+{n:"Coördinaten",em:"📍",q:[
+Q("Wat zijn de coördinaten van 😀?","(B,2)",["(2,B)","(C,2)","(B,3)"],"Eerst de horizontale as (letter), dan de verticale (getal).",grid(2,2)),
+Q("Wat zijn de coördinaten van 😀?","(E,4)",["(4,E)","(E,3)","(D,4)"],"Eerst horizontaal: E, dan verticaal: 4.",grid(5,4)),
+Q("Wat zijn de coördinaten van 😀?","(A,1)",["(1,A)","(B,1)","(A,2)"],"Helemaal links onderaan.",grid(1,1)),
+Q("Wat noteer je altijd eerst bij coördinaten?","de horizontale as",["de verticale as","het grootste getal","de kleur"],"Eerst horizontaal, dan verticaal."),
+Q("In een assenstelsel heet het punt (0,0) …","de oorsprong",["de eenheid","het snijpunt","het hoekpunt"],"Het punt (0,0) is de oorsprong.")]}
+];
+const KEY=c=>`<svg viewBox='0 0 64 40' width='60' role='img'><circle cx='14' cy='20' r='11' fill='none' stroke='${c}' stroke-width='5'/><circle cx='14' cy='20' r='3' fill='${c}'/><rect x='24' y='17' width='36' height='6' rx='2' fill='${c}'/><rect x='46' y='22' width='6' height='10' fill='${c}'/><rect x='55' y='22' width='5' height='7' fill='${c}'/></svg>`;
+const gl=(a,b,c,d)=>`<line x1='${a}' y1='${b}' x2='${c}' y2='${d}' stroke='#222' stroke-width='1'/>`;
+let CG='';for(const k of[1,2]){const t=k/3;CG+=gl(20+25*k,50,20+25*k,125)+gl(20,50+25*k,95,50+25*k)+gl(20+32*t,50-22.4*t,95+32*t,50-22.4*t)+gl(20+25*k,50,52+25*k,27.6)+gl(95+32*t,50-22.4*t,95+32*t,125-22.4*t)+gl(95,50+25*k,127,27.6+25*k)}
+const PT=[['A',30,95],['B',125,105],['C',135,35],['D',65,30]];
+const PZ=[
+Q('Met de cijfers 1, 2, 3 en 4 maak je getallen van 4 cijfers.<br>Elk cijfer gebruik je precies één keer.<br>Hoeveel van die getallen zijn groter dan 3 000?','12',['6','18','24'],'Het eerste cijfer moet een 3 of een 4 zijn, anders is het getal kleiner dan 3 000. Daarna blijven er 3 cijfers over voor 3 plaatsen: 3 × 2 × 1 = 6 manieren. Dat geldt voor het cijfer 3 en voor het cijfer 4, dus 6 + 6 = 12.'),
+Q('Een boekje en een potlood kosten samen € 1,10. Het boekje kost € 1 meer dan het potlood. Hoeveel kost het potlood?','€ 0,05',['€ 0,10','€ 0,15','€ 0,50'],'Kost het potlood € 0,05, dan kost het boekje € 1,05. Samen is dat € 1,10. Bij € 0,10 zou je op € 1,20 uitkomen.'),
+Q('Een grote kubus is gebouwd uit 27 kleine kubusjes (3 bij 3 bij 3). De hele buitenkant wordt geverfd. Hoeveel kleine kubusjes hebben precies 2 geverfde vlakken?','12',['6','8','24'],'Dat zijn de kubusjes in het midden van elke ribbe. Een kubus heeft 12 ribben, dus 12 kubusjes. De 8 hoekkubusjes hebben 3 geverfde vlakken, de 6 kubusjes in het midden van een zijvlak maar 1.',RS(BX(75,75,32)+CG)),
+Q('Vier punten A, B, C en D liggen zo dat nooit drie ervan op één rechte liggen. Hoeveel verschillende rechten kun je tekenen die door minstens twee van deze punten gaan?','6',['4','8','12'],'Door twee punten gaat precies één rechte. Er zijn 6 paren: AB, AC, AD, BC, BD en CD.',VG(PT.map(p=>`<circle cx='${p[1]}' cy='${p[2]}' r='4' fill='#2de2e6'/>`+TX(p[1]+10,p[2]-8,p[0],'font-weight="700"',14)).join('')))
+];
+const RG=`<rect x='40' y='20' width='75' height='75' fill='none' stroke='#2de2e6' stroke-width='3'/><path d='M65 20V95M90 20V95M40 45H115M40 70H115' stroke='#2de2e6' stroke-width='2'/>`;
+const RP=[
+Q('Een rij begint zo: 2, 5, 11, 23, …<br>Elk getal is twee keer het vorige getal plus 1. Welk getal komt daarna?','47',['35','46','48'],'23 × 2 + 1 = 47. Je kunt ook naar het verschil kijken: 3, 6, 12, 24. Het verschil wordt telkens twee keer zo groot, dus 23 + 24 = 47.'),
+Q('Sam, Tess en Ugo staan in een rij. Sam staat niet vooraan. Tess staat niet achteraan. Ugo staat niet vooraan en ook niet in het midden. Wie staat vooraan?','Tess',['Sam','Ugo','Dat weet je niet'],'Ugo staat niet vooraan en niet in het midden, dus achteraan. Sam staat niet vooraan, dus in het midden. Dan staat Tess vooraan.'),
+Q('Hoeveel vierkanten van alle groottes zie je in dit rooster van 3 bij 3?','14',['9','13','16'],'Kleine vierkanten: 9. Vierkanten van 2 bij 2: 4. Het grote vierkant van 3 bij 3: 1. Samen 9 + 4 + 1 = 14.',VG(RG)),
+Q('2 appels wegen evenveel als 3 peren. Een peer weegt 40 gram. Hoeveel weegt een appel?','60 gram',['27 gram','80 gram','120 gram'],'3 peren wegen 3 × 40 = 120 gram. Dat is evenveel als 2 appels, dus 1 appel weegt 120 : 2 = 60 gram.')
+];
+const ZN=[{n:'Het getallenlab',em:'🧪',r:[0,1,2,3],d:4},{n:'De rekenkamer',em:'🧮',r:[9,10,11,4],d:7},{n:'De meetkundegalerij',em:'📐',r:[5,6,7,8],d:1},{n:'De lijnentunnel',em:'🎢',r:[12,13,14,15],d:9}];
+let G=null,run=null;
+const fresh=()=>{G={t0:null,pen:0,err:0,hints:0,done:new Set(),dig:[null,null,null,null],end:null,tries:0,rp:sh([0,1,2,3])}};
+const el=()=>G&&G.t0?Math.floor(((G.end||Date.now())-G.t0)/1000)+G.pen:0;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let TM=false;
+const th=t=>{let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h},TH=193434205;
+function hud(){const h=$('hud');let x=TM?`<div class="tbar"><span>👩‍🏫 Leerkrachtenmodus</span><button onclick="tpanel()">Paneel</button></div>`:'';
+if(G&&G.t0)x+=`<div class="hud"><span>❌ ${G.err} · 💡 ${G.hints}</span><span class="code">${G.dig.map((d,i)=>`<b title="${ZN[i].n}"><small>${ZN[i].em}</small>${d===null?'?':d}</b>`).join('')}</span>${TM?'':'<button class="tmb" onclick="tlogin()" title="Leerkracht">👩‍🏫</button>'}</div>`;
+h.innerHTML=x}
+function intro(){fresh();hud();$('app').innerHTML=`<div class="card c"><div class="tag">ESCAPE ROOM</div><h1>Het geheim van Professor Pythagoras</h1>
+<p>De deur slaat dicht! Vind de code en ontsnap.</p>
+<div class="rl"><div><span>🔒</span>Los 4 raadsels op per slot</div><div><span>🗝️</span>Kraak het grote slot voor een cijfer</div><div><span>🔐</span>Open de kluis in 3 pogingen</div><div><span>❌</span>Fouten en hints tellen mee</div></div>
+<button class="btn" onclick="begin()">Start het spel ▶</button><div><button class="tl" onclick="tlogin()">👩‍🏫 Leerkracht</button></div></div>`}
+function begin(){G.t0=Date.now();hud();map()}
+function map(){const n=G.dig.filter(d=>d===null).length;
+$('app').innerHTML=ZN.map((z,zi)=>{const rd=z.r.every(k=>G.done.has(k)),pd=G.dig[zi]!==null;
+return `<section class="zone"><h2><span>${z.em} ${z.n}</span><span class="dg">${pd?G.dig[zi]:'?'}</span></h2><div class="grid">${z.r.map(i=>{const d=G.done.has(i);return `<button class="tile${d?' open':''}" ${d&&!TM?'disabled':''} onclick="room(${i})"><span class="em">${d?'🔓':'🔒'}</span><b>${T[i].n}</b></button>`}).join('')}
+<button class="tile key${pd?' open':rd?' ready':''}" ${(rd&&!pd)||TM?'':'disabled'} onclick="puzzle(${zi})">${KEY(pd?'#3ddc84':rd?'#ffb703':'#5b6b86')}<b>${pd?'Grote slot gekraakt':rd?'Kraak het grote slot!':'Het grote slot'}</b></button></div></section>`}).join('')+
+`<div class="c"><button class="btn door" ${n&&!TM?'disabled':''} onclick="door()">${n?'🚪 Nog '+n+(n>1?' cijfers':' cijfer')+' te vinden':'🔐 Naar de kluisdeur'}</button></div>`}
+function puzzle(zi){run={i:-1,zi,qs:[PZ[zi]],n:0,pz:true,hdr:ZN[zi].n+' · het grote slot 🗝️ · doordenkvraag'};show()}
+const fq=t=>t.replace(/([.?!])\s+(?=[A-Z])/g,'$1<br>');
+function room(i){run={i,qs:sh(T[i].q).slice(0,4),n:0};show()}
+function show(){const r=run,q=r.qs[r.n],o=sh([q.a,...q.w]);r.o=o;r.gone=new Set();
+$('app').innerHTML=`<div class="card"><div class="rm">${r.hdr||T[r.i].n+' · slot '+(r.n+1)+' van 4'}</div>
+<div class="dots">${r.qs.map((_,k)=>`<i class="${k<r.n?'ok':k==r.n?'cur':''}"></i>`).join('')}</div>
+<div class="q">${fq(q.q)}</div>${q.f?`<div class="fig">${q.f}</div>`:''}
+<div class="opts">${o.map((x,i)=>`<button class="opt${TM&&x===q.a?' tch':''}" data-i="${i}">${x}</button>`).join('')}</div>
+<div class="fb" id="fb"></div>
+<div class="c"><button class="btn alt" id="hb" onclick="hint()">💡 Hint (wordt geteld)</button> <button class="btn" id="nx" style="display:none" onclick="next()">Volgende ➜</button></div></div>`;
+if(o.length<3)$('hb').style.display='none';
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b))}
+function pick(b){const r=run,q=r.qs[r.n],i=+b.dataset.i,f=$('fb');f.style.display='block';
+if(r.o[i]===q.a){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');
+f.className='fb good';f.innerHTML='✅ Juist! '+q.e+(q.x?`<div class="fig"><b>Zo liggen de kijklijnen:</b><br>${q.x}</div>`:'');$('nx').style.display='inline-block';$('hb').style.display='none';$('nx').focus()}
+else{if(!TM)G.err++;r.gone.add(i);b.disabled=true;b.classList.add('no');f.className='fb bad';f.innerHTML='❌ Niet juist! Denk goed na en probeer opnieuw.';hud()}}
+function hint(){const r=run,q=r.qs[r.n],w=r.o.map((x,i)=>i).filter(i=>r.o[i]!==q.a&&!r.gone.has(i));if(w.length<2)return;
+const i=w[Math.floor(Math.random()*w.length)];r.gone.add(i);if(!TM)G.hints++;
+const b=document.querySelector(`.opt[data-i="${i}"]`);b.disabled=true;b.classList.add('no');hud();if(w.length<=2)$('hb').style.display='none'}
+function next(){run.n++;run.n<run.qs.length?show():solved()}
+function solved(){if(run.retry){door('✅ Juist! Kijk goed naar de tips en probeer opnieuw.');return}if(run.pz){const zi=run.zi,z=ZN[zi];G.dig[zi]=z.d;hud();
+$('app').innerHTML=`<div class="card c"><div class="big">🗝️</div><h1>Grote slot gekraakt!</h1><p>Het grote slot van <b>${z.n}</b> springt open.</p><div class="found">Je vindt een cijfer van de uitgangscode:<b>${z.d}</b><small>Het staat ook bovenaan bij je code.</small></div><button class="btn" onclick="map()">Terug naar de kaart</button></div>`;return}
+const i=run.i;G.done.add(i);const zi=ZN.findIndex(z=>z.r.includes(i)),z=ZN[zi];let extra='';
+if(z.r.every(k=>G.done.has(k)))extra=`<div class="found">Alle lokalen van “${z.n}” zijn open! Het <strong>grote slot</strong> 🗝️ is nu bereikbaar. Kraak het met één doordenkvraag.</div>`;
+hud();$('app').innerHTML=`<div class="card c"><div class="big">🔓</div><h1>Slot geopend!</h1><p>Het slot van <b>${T[i].n}</b> springt open.</p>${extra}<button class="btn" onclick="map()">Terug naar de kaart</button></div>`}
+const CODE=[1,2,3,0].map(i=>ZN[i].d).join('');
+const TIPS=['Het even cijfer staat op een even plaats.','Het grootste cijfer staat op de voorlaatste plaats.','Het cijfer 4 heeft maar één buur.','Het kleinste cijfer staat niet vooraan.'];
+const DIAL=`<svg viewBox='0 0 100 100' width='84' role='img'><circle cx='50' cy='50' r='46' fill='#2f394c' stroke='#9aa8bd' stroke-width='4'/>${[...Array(12).keys()].map(k=>{const a=k*Math.PI/6;return `<line x1='${50+38*Math.sin(a)}' y1='${50-38*Math.cos(a)}' x2='${50+44*Math.sin(a)}' y2='${50-44*Math.cos(a)}' stroke='#c3ccda' stroke-width='3'/>`}).join('')}<circle cx='50' cy='50' r='30' fill='#3d4a62' stroke='#1c2330' stroke-width='3'/><path d='M50 50L62 26' stroke='#ffb703' stroke-width='5' stroke-linecap='round'/><circle cx='50' cy='50' r='6' fill='#c3ccda'/></svg>`;
+function door(msg){const left=3-G.tries;
+$('app').innerHTML=`<div class="card c"><h1>🔐 De kluisdeur</h1><p>Voer de 4 cijfers in de <b>juiste volgorde</b> in. Het zijn de cijfers die je in de zones gevonden hebt.</p>
+<div class="zl">${ZN.map((z,i)=>`<div>${z.em} ${z.n}: <b>${G.dig[i]===null?'?':G.dig[i]}</b></div>`).join('')}</div>
+<div class="tips"><b>🕵️ Tips van Professor Pythagoras</b><ol>
+${TIPS.map(t=>`<li>${t}</li>`).join('')}</ol></div>
+<div class="safe"><div class="cells">${[0,1,2,3].map(()=>`<input class="cell" inputmode="numeric" maxlength="1" autocomplete="off">`).join('')}</div>
+<div class="sb">${DIAL}<button class="handle" onclick="tryCode()">Ontgrendel</button></div></div>
+<div class="fb" id="cm" style="${msg?'display:block':''}">${msg||''}</div>
+<p>Pogingen over: <b>${left}</b> van 3</p><button class="btn alt" onclick="map()">Terug naar de kaart</button></div>`;
+const cs=[...document.querySelectorAll('.cell')];cs.forEach((c,i)=>{c.oninput=()=>{c.value=c.value.replace(/\D/g,'').slice(-1);if(c.value&&cs[i+1])cs[i+1].focus()};c.onkeydown=e=>{if(e.key==='Backspace'&&!c.value&&cs[i-1])cs[i-1].focus();if(e.key==='Enter')tryCode()}});cs[0].focus()}
+function tryCode(){const v=[...document.querySelectorAll('.cell')].map(c=>c.value).join('');if(v===CODE)return win();
+if(TM)return door('👩‍🏫 Fout. De juiste code is '+CODE+' (geen straf in leerkrachtenmodus).');G.err++;G.tries++;hud();if(G.tries>=3)return fail();
+const k=G.rp[G.tries-1];run={i:-1,retry:true,qs:[RP[k]],n:0,hdr:'🚨 Verkeerde code! Los eerst deze doordenkvraag op. Daarna probeer je opnieuw (poging '+(G.tries+1)+' van 3).'};show()}
+function confetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const c=document.createElement('canvas');c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:50';document.body.appendChild(c);
+const x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,cols=['#2de2e6','#ffb703','#ff4d6d','#3ddc84','#8e7dff','#ffffff'];
+const P=Array.from({length:170},()=>({x:Math.random()*W,y:-Math.random()*H*1.1,w:6+Math.random()*6,h:8+Math.random()*8,c:cols[Math.random()*cols.length|0],vy:2+Math.random()*3,vx:-1+Math.random()*2,r:Math.random()*6,vr:-.2+Math.random()*.4}));
+const t0=performance.now();
+const f=t=>{x.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx+Math.sin(p.y/30);p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+if(t-t0<9000&&P.some(p=>p.y<H+20))requestAnimationFrame(f);else c.remove()};
+requestAnimationFrame(f)}catch(e){}}
+function fail(){G.end=Date.now();hud();$('app').innerHTML=`<div class="card c"><div class="big">🚨</div><h1>Alarm!</h1><p>Drie keer een foute code: de beveiliging slaat alarm en de kluisdeur blijft dicht.</p><p>Deze keer ben je niet ontsnapt. Bespreek in je groepje wat er misliep: stonden de cijfers wel in de juiste volgorde?</p><button class="btn" onclick="intro()">🔁 Opnieuw proberen</button></div>`}
+function win(){G.end=Date.now();const t=G.err+G.hints,m=t<=8?'🥇 Meester-ontsnapper':t<=20?'🥈 Slimme ontsnapper':'🥉 Ontsnapt!';hud();
+$('app').innerHTML=`<div class="card c"><div class="big">🎉</div><h1>Je bent ontsnapt!</h1><div class="medal">${m}</div><p>Foute antwoorden: <b>${G.err}</b><br>Hints: <b>${G.hints}</b><br>Poging aan de kluis: <b>${G.tries+1}</b> van 3</p><p><small>🥇 tot 8 fouten en hints · 🥈 tot 20 · 🥉 daarboven</small></p><button class="btn" onclick="intro()">🔁 Opnieuw spelen</button></div>`;confetti()}
+function tlogin(m){$('app').innerHTML=`<div class="card c"><div class="big">👩‍🏫</div><h1>Leerkrachtenmodus</h1><p>Voer de code van de leerkracht in.</p><input id="tp" type="password" autocomplete="off" class="tpin"><div class="fb" id="tm2" style="${m?'display:block':''}">${m||''}</div><button class="btn" onclick="tcheck()">Openen</button> <button class="btn alt" onclick="${G&&G.t0?'map()':'intro()'}">Terug</button></div>`;$('tp').focus();$('tp').onkeydown=e=>{if(e.key==='Enter')tcheck()}}
+function tcheck(){if(th($('tp').value.trim().toLowerCase())===TH){TM=true;hud();tpanel()}else tlogin('❌ Onjuiste code.')}
+function tgo(f){if(!G.t0)G.t0=Date.now();hud();f()}
+function topen(){if(!G.t0)G.t0=Date.now();ZN.forEach((z,i)=>{z.r.forEach(k=>G.done.add(k));G.dig[i]=z.d});hud();map()}
+function toff(){TM=false;hud();intro()}
+function tpanel(){hud();$('app').innerHTML=`<div class="card c"><div class="big">👩‍🏫</div><h1>Leerkrachtenpaneel</h1><p>Je hebt overal toegang. In de lokalen staat het juiste antwoord aangeduid met ✔ en er wordt niets geteld.</p>
+<div class="tgrid"><button class="btn" onclick="tover()">📖 Alle vragen en antwoorden</button><button class="btn" onclick="tcode()">🗝️ Code, tips en cijfers</button><button class="btn" onclick="topen()">🔓 Alle sloten openen</button><button class="btn" onclick="tgo(map)">🗺️ Naar de kaart</button><button class="btn" onclick="tgo(door)">🔐 Naar de kluisdeur</button><button class="btn alt" onclick="toff()">Leerkrachtenmodus verlaten</button></div></div>`}
+function tcode(){$('app').innerHTML=`<div class="card c"><div class="big">🗝️</div><h1>De code: ${CODE}</h1><div class="zl">${ZN.map(z=>`<div>${z.em} ${z.n}: <b>${z.d}</b></div>`).join('')}</div><div class="tips"><b>Tips</b><ol>${TIPS.map(t=>`<li>${t}</li>`).join('')}</ol></div><p style="text-align:left">Redenering: de 4 is het enige even cijfer en heeft maar één buur, dus staat hij vooraan of achteraan. Hij staat op een even plaats, dus op plaats 4. De 9 staat op plaats 3. Voor de 7 en de 1 blijven plaats 1 en 2 over. De 1 staat niet vooraan, dus eerst de 7 en dan de 1.</p><button class="btn alt" onclick="tpanel()">⬅ Terug naar het paneel</button></div>`}
+const qh=qs=>qs.map((q,k)=>`<div class="tq"><div class="q">${k+1}. ${fq(q.q)}</div>${q.f?`<div class="fig">${q.f}</div>`:''}<div class="opts tv">${[q.a,...q.w].map((o,j)=>`<div class="opt${j==0?' ok':''}">${o}${j==0?' ✔':''}</div>`).join('')}</div><div class="fb good" style="display:block">${q.e}${q.x?`<div class="fig">${q.x}</div>`:''}</div></div>`).join('');
+function tover(){const L=[],sec=(t,qs)=>{L.push(qs);return `<details data-k="${L.length-1}"><summary>${t} <small>(${qs.length} vragen)</small></summary><div class="qb"></div></details>`};
+const html=ZN.map((z,zi)=>`<h2 class="zh">${z.em} ${z.n} · cijfer ${z.d}</h2>`+z.r.map(i=>sec(T[i].n,T[i].q)).join('')+sec('🗝️ Het grote slot (doordenkvraag)',[PZ[zi]])).join('')+`<h2 class="zh">🚨 Doordenkvragen na een foute code</h2>`+sec('Alle doordenkvragen',RP);
+$('app').innerHTML=`<div class="card"><h1>📖 Alle vragen en antwoorden</h1><p>Klik een lokaal open. Het juiste antwoord staat bovenaan met ✔. Bij de kijklijnen zie je onderaan ook de kijklijnen.</p><button class="btn alt" onclick="tpanel()">⬅ Terug naar het paneel</button></div>${html}<div class="c"><button class="btn alt" onclick="tpanel()">⬅ Terug naar het paneel</button></div>`;
+document.querySelectorAll('details').forEach(d=>{d.ontoggle=()=>{if(d.open&&!d.dataset.r){d.dataset.r=1;d.querySelector('.qb').innerHTML=qh(L[+d.dataset.k])}}})}
+
+intro();
+</script></body></html>
