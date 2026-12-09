@@ -65,6 +65,13 @@ details{background:var(--panel);border:2px solid var(--line);border-radius:12px;
 .opts.tv .opt{cursor:default;min-height:0}
 .rl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 8px}.rl div{background:#0e1830;border:2px solid var(--line);border-radius:12px;padding:10px 8px;font-size:15px}.rl span{display:block;font-size:30px}
 @media(max-width:420px){.rl{grid-template-columns:1fr}}
+.typ{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tyin{font:inherit;font-size:22px;background:#0e1830;color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:10px 14px;width:100%;max-width:340px}
+.tyin:focus{outline:none;border-color:var(--neon)}
+.typ .btn{margin-top:0}
+.tips li.lk{list-style:none;margin-left:-22px}
+.tipbtn{font:inherit;color:var(--amb);background:transparent;border:2px dashed var(--amb);border-radius:10px;padding:8px 12px;cursor:pointer;margin:4px 0;text-align:left}
+.tipbtn:hover{background:rgba(255,183,3,.12)}
 </style></head><body><div id="hud"></div><main id="app"></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -190,6 +197,19 @@ const EX={evenwijdig:'De rechten hebben dezelfde richting en snijden elkaar nooi
 const line=(p,q,col,t)=>{const A=pr(p),B=pr(q);return `<line x1='${A[0]}' y1='${A[1]}' x2='${B[0]}' y2='${B[1]}' stroke='${col}' stroke-width='5' stroke-linecap='round'/>`+TX((A[0]+B[0])/2+12,(A[1]+B[1])/2-8,t,`font-weight='700' style='fill:${col}'`,15)};
 return[[[0,0,0],[1,0,0],[0,1,1],[1,1,1]],[[0,0,0],[0,0,1],[0,0,0],[1,0,0]],[[0,0,1],[1,0,1],[1,1,0],[1,1,1]],[[0,0,0],[1,0,1],[0,0,0],[1,0,0]],[[1,0,0],[1,1,0],[0,0,1],[1,0,1]],[[0,0,0],[0,0,1],[1,1,0],[1,1,1]],[[1,0,1],[1,1,1],[1,0,1],[1,0,0]],[[0,0,1],[1,1,1],[0,0,1],[0,1,1]]].map(([a1,a2,b1,b2])=>{const cls=cl(D(a1,a2),D(b1,b2),D(a1,b1));
 return Q('Hoe liggen de rechten a (rood) en b (blauw) op deze kubus?',cls,['evenwijdig','snijdend','loodrecht','kruisend'].filter(x=>x!=cls),EX[cls],`<svg viewBox='0 0 160 150' width='260' role='img'>${base}${line(a1,a2,'#d62839','a')}${line(b1,b2,'#1d6fb8','b')}</svg>`)})})();
+const fnum=x=>{const r=Math.round(x*100)/100;return (r<0?'−':'')+Math.abs(r).toFixed(2).replace(/\.?0+$/,'').replace('.',',')};
+const NLN=(st,sp,n,lab,qi)=>{const x0=20,dx=280/(n-1);let g=`<line x1='6' y1='50' x2='312' y2='50' stroke='currentColor' stroke-width='2.5'/><path d='M314 50l-10-5v10z' fill='currentColor'/>`;
+for(let i=0;i<n;i++){const x=x0+i*dx;g+=`<line x1='${x}' y1='41' x2='${x}' y2='59' stroke='currentColor' stroke-width='2.5'/>`;
+if(lab.includes(i))g+=TX(x,82,fnum(st+i*sp),'font-weight="700"',15);
+if(i===qi)g+=`<rect x='${x-17}' y='65' width='34' height='24' rx='6' fill='none' stroke='#ffb703' stroke-width='2.5' stroke-dasharray='4'/>`+TX(x,83,'?','font-weight="700" style="fill:#ffb703"',17)}
+return `<svg viewBox='0 0 320 100' width='440' role='img'>${g}</svg>`};
+const GA=[];
+[[0,2,9,[0,3],5],[3,3,9,[2,5],7],[10,5,9,[3,6],1],[0,.5,9,[1,5],7],[1,.25,9,[3,5],1],[2,.1,9,[0,3],7],[-8,2,9,[0,3],6],[-1.5,.5,9,[1,4],7],[-12,3,9,[1,3],6],[-1,.25,9,[2,6],4]].forEach(([st,sp,n,lab,qi],k)=>{
+const v=i=>st+i*sp,[a,b]=lab,val=v(qi),fig=NLN(st,sp,n,lab,qi),d=v(b)-v(a);
+const wr=[...new Set([val+sp,val-sp,val+2*sp,val-2*sp].map(fnum))].filter(x=>x!==fnum(val)).slice(0,3);
+const q1=Q('Hier zie je een getallenas. Welk getal hoort bij het vraagteken?',fnum(val),wr,`Van ${fnum(v(a))} naar ${fnum(v(b))} zijn er ${b-a} sprongetjes. Het verschil is ${fnum(d)}, dus één sprongetje is ${fnum(sp)}. Zo kom je bij het vraagteken uit op ${fnum(val)}.`,fig);q1.ok=[fnum(val)];GA.push(q1);
+if(0){const w2=[...new Set([sp*2,d,sp*3,sp*4].map(fnum))].filter(x=>x!==fnum(sp)).slice(0,3);
+const q2=Q('Hier zie je een getallenas. Hoeveel is één sprongetje?',fnum(sp),w2,`Van ${fnum(v(a))} naar ${fnum(v(b))} zijn er ${b-a} sprongetjes. Het verschil is ${fnum(d)}. Dus één sprongetje is ${fnum(d)} : ${b-a} = ${fnum(sp)}.`,fig);q2.ok=[fnum(sp)];GA.push(q2)}});
 const T=[
 {n:"Soorten getallen",em:"🔢",q:[
 Q("Welk getal is geen geheel getal?","3,5",["12","−4","0"],"Een geheel getal heeft geen komma. 3,5 is een kommagetal."),
@@ -198,11 +218,7 @@ Q("Welk getal is zowel positief als negatief?","0",["1","−1","10"],"Nul is het
 Q("Hoe noem je getallen met een komma?","decimale getallen",["negatieve getallen","gehele getallen","positieve getallen"],"Getallen met een komma zijn decimale getallen of kommagetallen."),
 Q("Welk getal is een positief decimaal getal?","4,10",["−3,05","4","−4"],"Positief = groter dan nul, decimaal = met een komma.")]},
 {n:"Getallenas",em:"📏",q:[
-Q("Wat is de oorsprong op een getallenas?","0",["1","−1","10"],"Het getal 0 is de oorsprong, de afstand van 0 tot 1 is de eenheid."),
-Q("Welk getal ligt tussen 1 en 2?","1,5",["0,5","2,5","−1,5"],"Halverwege 1 en 2 ligt 1,5."),
-Q("Op de getallenas staat: 0, 8, 16, … Welk getal komt daarna?","24",["20","32","18"],"Telkens 8 erbij: 16 + 8 = 24."),
-Q("Welk getal staat links van 0, vlak naast 0?","−1",["1","−10","0,1"],"Naar links worden getallen kleiner: negatieve getallen."),
-Q("Wat is 1 : 4?","0,25",["0,4","0,14","4"],"1 : 4 = 0,25.")]},
+...GA]},
 {n:"Ordenen",em:"⚖️",q:[
 Q("8 647 … 8 467","&gt;",["&lt;","="],"8 647 is groter dan 8 467. De bek van het symbool staat open naar het grootste getal.",null),
 Q("10,25 … 10,5","&lt;",["&gt;","="],"Zorg voor evenveel cijfers na de komma: 10,5 is hetzelfde als 10,50. En 25 is kleiner dan 50."),
@@ -309,9 +325,44 @@ Q('Sam, Tess en Ugo staan in een rij. Sam staat niet vooraan. Tess staat niet ac
 Q('Hoeveel vierkanten van alle groottes zie je in dit rooster van 3 bij 3?','14',['9','13','16'],'Kleine vierkanten: 9. Vierkanten van 2 bij 2: 4. Het grote vierkant van 3 bij 3: 1. Samen 9 + 4 + 1 = 14.',VG(RG)),
 Q('2 appels wegen evenveel als 3 peren. Een peer weegt 40 gram. Hoeveel weegt een appel?','60 gram',['27 gram','80 gram','120 gram'],'3 peren wegen 3 × 40 = 120 gram. Dat is evenveel als 2 appels, dus 1 appel weegt 120 : 2 = 60 gram.')
 ];
+const R=n=>T.find(t=>t.n===n).q,has=(q,x)=>q.q.includes(x);
+R('Soorten getallen').forEach(q=>{if(has(q,'wortels'))q.ok=['-5'];else if(has(q,'zowel positief'))q.ok=['0'];else if(has(q,'getallen met een komma'))q.ok=['decimale getallen','kommagetallen','decimaal getal','kommagetal']});
+R('Getallenas').forEach(q=>{if(has(q,'oorsprong'))q.ok=['0'];else if(has(q,'0, 8, 16'))q.ok=['24'];else if(has(q,'links van 0'))q.ok=['-1'];else if(has(q,'1 : 4'))q.ok=['0,25']});
+R('Afronden').forEach(q=>{q.ok=[q.a];q.al=1});
+R('Diagrammen').forEach(q=>{if(q.a!=='ja'&&q.a!=='nee')q.ok=q.a==='15 %'?['15 %','15']:[q.a]});
+R('Kijklijnen').forEach(q=>{if(q.q.startsWith('Hoeveel voorwerpen'))q.ok=[q.a]});
+R('Ruimtefiguren').forEach(q=>{q.ok=[q.a];q.al=1});
+R('Vlakke figuren').forEach(q=>{if(has(q,'Welke vlakke figuur'))q.ok=[q.a]});
+R('Wiskundetaal').forEach(q=>{if(/^\d+( kg| cm)?$/.test(q.a))q.ok=[q.a,q.a.replace(/ .*$/,'')]});
+R('Hoofdrekenen').forEach(q=>q.ok=[q.a]);
+R('Rechte, halfrechte, lijnstuk').forEach(q=>{if(has(q,'Hoeveel grenspunten')||has(q,'Welke notatie'))q.ok=[q.a];else if(has(q,'Hoeveel rechten'))q.ok=['1','precies 1','een','één']});
+R('Onderlinge ligging').forEach(q=>{if(has(q,'Hoe liggen'))q.ok=[q.a]});
+R('Coördinaten').forEach(q=>{if(has(q,'Wat zijn de coördinaten'))q.ok=[q.a,q.a.replace(/[(),]/g,'')]});
+PZ.forEach((q,i)=>{q.al=1;q.ok=[['12'],['0,05','€ 0,05','5 cent'],['12'],['6']][i]});
+RP.forEach((q,i)=>{q.al=1;q.ok=[['47'],['tess'],['14'],['60','60 gram','60g']][i]});
+const nz=t=>String(t).toLowerCase().replace(/[−–]/g,'-').replace(/[€()]/g,'').replace(/\s+/g,'').replace(/,/g,'.').replace(/\.+$/,'');
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const isn=x=>/^-?\d*\.?\d+$/.test(x);
+const okT=(v,q)=>{const x=nz(v);return !!x&&q.ok.some(a=>{const y=nz(a);if(x===y)return true;if(isn(x)&&isn(y))return +x===+y;return y.length>=6&&/^[a-z]+$/.test(y)&&lev(x,y)<=1})};
+const TYP=q=>`<div class="typ"><input id="ty" class="tyin" autocomplete="off" autocapitalize="off" placeholder="Typ je antwoord"><button class="btn" id="tc" onclick="tcheckA()">Controleer</button></div>${TM?`<div class="found" style="margin-top:8px">👩‍🏫 Antwoord: ${q.ok.join(' / ')}</div>`:''}`;
+function tcheckA(){const r=run,q=r.qs[r.n],f=$('fb'),v=$('ty').value;if(!v.trim())return;
+if(okT(v,q)){$('ty').disabled=true;$('tc').style.display='none';f.style.display='block';f.className='fb good';f.innerHTML='✅ Juist! '+q.e+(q.x?`<div class="fig"><b>Zo liggen de kijklijnen:</b><br>${q.x}</div>`:'');$('nx').style.display='inline-block';$('hb').style.display='none';$('nx').focus()}
+else{if(!TM)G.err++;f.style.display='block';f.className='fb bad';f.innerHTML='❌ Niet juist! Denk goed na en probeer opnieuw.';$('ty').select();hud()}}
+const TPW=VG(`<rect x='8' y='24' width='22' height='22' fill='#ffb703'/><text x='42' y='41' font-size='16' fill='currentColor' text-anchor='middle'>+</text><rect x='52' y='24' width='22' height='22' fill='#ffb703'/><text x='85' y='41' font-size='16' fill='currentColor' text-anchor='middle'>+</text><circle cx='105' cy='35' r='11' fill='#2de2e6'/><text x='126' y='41' font-size='16' fill='currentColor' text-anchor='middle'>=</text><text x='158' y='41' font-size='13' font-weight='700' fill='currentColor' text-anchor='end'>7 kg</text><rect x='8' y='74' width='22' height='22' fill='#ffb703'/><text x='42' y='91' font-size='16' fill='currentColor' text-anchor='middle'>+</text><circle cx='62' cy='85' r='11' fill='#2de2e6'/><text x='85' y='91' font-size='16' fill='currentColor' text-anchor='middle'>+</text><circle cx='105' cy='85' r='11' fill='#2de2e6'/><text x='126' y='91' font-size='16' fill='currentColor' text-anchor='middle'>=</text><text x='158' y='91' font-size='13' font-weight='700' fill='currentColor' text-anchor='end'>8 kg</text>`);
+const TPS=VG([1,3,5,7].map((n,r)=>[...Array(n).keys()].map(k=>`<rect x='${80-n*7+k*14}' y='${10+r*18}' width='13' height='17' fill='#e76f51' stroke='#222'/>`).join('')).join(''));
+const TP=[
+Q('Lena denkt aan een getal. Ze verdubbelt het getal, trekt er 7 van af en deelt het resultaat door 3. Ze krijgt 5. Aan welk getal dacht Lena?','11',['8','13','22'],'Werk achterwaarts: 5 × 3 = 15, dan 15 + 7 = 22, dan 22 : 2 = 11. Controle: 11 × 2 = 22, 22 − 7 = 15 en 15 : 3 = 5.'),
+Q('Je hebt genoeg briefjes van € 5 en van € 10. Op hoeveel verschillende manieren kun je precies € 30 betalen?','4',['3','5','6'],'Maak een lijstje. Met 0 briefjes van € 10: 6 briefjes van € 5. Met 1 briefje van € 10: 4 van € 5. Met 2 briefjes van € 10: 2 van € 5. Met 3 briefjes van € 10: 0 van € 5. Dat zijn 4 manieren.'),
+Q('Een patroon van stenen: rij 1 heeft 1 steen, rij 2 heeft 3 stenen, rij 3 heeft 5 stenen en rij 4 heeft 7 stenen. Zo gaat het door. Hoeveel stenen heeft rij 10?','19',['17','20','21'],'Elke rij heeft 2 stenen meer dan de vorige: 1, 3, 5, 7, 9, 11, 13, 15, 17, 19. Rij 10 heeft dus 19 stenen.',TPS),
+Q('Alle vierkanten wegen evenveel en alle cirkels wegen evenveel. Hoeveel weegt één cirkel?','3 kg',['2 kg','4 kg','5 kg'],'Tel de twee wegingen samen: 3 vierkanten en 3 cirkels wegen 15 kg, dus 1 vierkant en 1 cirkel wegen samen 5 kg. Uit de eerste weging volgt: 1 vierkant + 5 kg = 7 kg, dus 1 vierkant weegt 2 kg. Dan weegt 1 cirkel 5 − 2 = 3 kg.',TPW)
+];
+TP.forEach((q,i)=>{q.al=1;q.ok=[['11'],['4'],['19'],['3','3 kg']][i]});
+PZ.forEach((q,i)=>q.h=['Schrijf een paar van die getallen op. Welke cijfers mogen vooraan staan? Tel daarna systematisch hoeveel getallen je dan kunt maken.','Schrijf op wat je weet: het boekje kost evenveel als het potlood plus € 1. Probeer een prijs voor het potlood, tel het boekje erbij en controleer of je op € 1,10 uitkomt.','Maak een tekening van de grote kubus. Waar zitten de kubusjes die op de rand tussen twee zijvlakken zitten? Tel hoeveel van die randen een kubus heeft.','Geef de punten een naam en teken ze. Verbind eerst A met alle andere punten, dan B met de rest, enzovoort. Let op dat je geen rechte dubbel telt.'][i]);
+RP.forEach((q,i)=>q.h=['Gebruik de regel uit de vraag, stap voor stap, op het laatste getal van de rij. Schrijf je rekenstap op.','Maak een tabel met de drie namen en de drie plaatsen. Streep weg wat niet kan. Begin bij de naam met de meeste voorwaarden.','Tel niet alles tegelijk. Tel eerst de kleinste vierkanten, dan de iets grotere en ten slotte het grootste.','Zoek eerst wat je zeker weet: hoeveel wegen 3 peren samen? Dat is evenveel als 2 appels.'][i]);
+TP.forEach((q,i)=>q.h=['Werk achterwaarts: begin bij het eindresultaat en draai elke stap om, in omgekeerde volgorde.','Maak een lijstje. Begin met 0 briefjes van € 10 en kijk of het lukt met briefjes van € 5. Probeer dan 1 briefje van € 10, enzovoort.','Kijk hoeveel stenen er telkens bijkomen van de ene rij naar de volgende. Zet het patroon voort tot rij 10.','Leg de twee wegingen bij elkaar. Wat zie je dan over een vierkant en een cirkel samen?'][i]);
 const ZN=[{n:'Het getallenlab',em:'🧪',r:[0,1,2,3],d:4},{n:'De rekenkamer',em:'🧮',r:[9,10,11,4],d:7},{n:'De meetkundegalerij',em:'📐',r:[5,6,7,8],d:1},{n:'De lijnentunnel',em:'🎢',r:[12,13,14,15],d:9}];
 let G=null,run=null;
-const fresh=()=>{G={t0:null,pen:0,err:0,hints:0,done:new Set(),dig:[null,null,null,null],end:null,tries:0,rp:sh([0,1,2,3])}};
+const fresh=()=>{G={t0:null,pen:0,err:0,hints:0,done:new Set(),dig:[null,null,null,null],end:null,tries:0,tips:[0,0,0,0],rp:sh([0,1,2,3])}};
 const el=()=>G&&G.t0?Math.floor(((G.end||Date.now())-G.t0)/1000)+G.pen:0;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 let TM=false;
@@ -332,24 +383,25 @@ return `<section class="zone"><h2><span>${z.em} ${z.n}</span><span class="dg">${
 function puzzle(zi){run={i:-1,zi,qs:[PZ[zi]],n:0,pz:true,hdr:ZN[zi].n+' · het grote slot 🗝️ · doordenkvraag'};show()}
 const fq=t=>t.replace(/([.?!])\s+(?=[A-Z])/g,'$1<br>');
 function room(i){run={i,qs:sh(T[i].q).slice(0,4),n:0};show()}
-function show(){const r=run,q=r.qs[r.n],o=sh([q.a,...q.w]);r.o=o;r.gone=new Set();
+function show(){const r=run,q=r.qs[r.n],o=sh([q.a,...q.w]);r.o=o;r.gone=new Set();const ty=!!q.ok&&(q.al||Math.random()<.6);r.typed=ty;r.hinted=false;
 $('app').innerHTML=`<div class="card"><div class="rm">${r.hdr||T[r.i].n+' · slot '+(r.n+1)+' van 4'}</div>
 <div class="dots">${r.qs.map((_,k)=>`<i class="${k<r.n?'ok':k==r.n?'cur':''}"></i>`).join('')}</div>
 <div class="q">${fq(q.q)}</div>${q.f?`<div class="fig">${q.f}</div>`:''}
-<div class="opts">${o.map((x,i)=>`<button class="opt${TM&&x===q.a?' tch':''}" data-i="${i}">${x}</button>`).join('')}</div>
+${ty?TYP(q):`<div class="opts">${o.map((x,i)=>`<button class="opt${TM&&x===q.a?' tch':''}" data-i="${i}">${x}</button>`).join('')}</div>`}
 <div class="fb" id="fb"></div>
 <div class="c"><button class="btn alt" id="hb" onclick="hint()">💡 Hint (wordt geteld)</button> <button class="btn" id="nx" style="display:none" onclick="next()">Volgende ➜</button></div></div>`;
 if(o.length<3)$('hb').style.display='none';
-document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b))}
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b));if(ty){$('hb').style.display='';$('ty').focus();$('ty').onkeydown=e=>{if(e.key==='Enter')tcheckA()}}}
 function pick(b){const r=run,q=r.qs[r.n],i=+b.dataset.i,f=$('fb');f.style.display='block';
 if(r.o[i]===q.a){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');
 f.className='fb good';f.innerHTML='✅ Juist! '+q.e+(q.x?`<div class="fig"><b>Zo liggen de kijklijnen:</b><br>${q.x}</div>`:'');$('nx').style.display='inline-block';$('hb').style.display='none';$('nx').focus()}
 else{if(!TM)G.err++;r.gone.add(i);b.disabled=true;b.classList.add('no');f.className='fb bad';f.innerHTML='❌ Niet juist! Denk goed na en probeer opnieuw.';hud()}}
-function hint(){const r=run,q=r.qs[r.n],w=r.o.map((x,i)=>i).filter(i=>r.o[i]!==q.a&&!r.gone.has(i));if(w.length<2)return;
+function hint(){if(run.typed){if(run.hinted)return;run.hinted=true;if(!TM)G.hints++;const f=$('fb'),q=run.qs[run.n];f.style.display='block';f.className='fb';f.innerHTML=q.h?'💡 <b>Tip:</b> '+q.h:'💡 Het antwoord begint met <b>'+nz(q.ok[0])[0]+'</b>';$('hb').style.display='none';hud();return}const r=run,q=r.qs[r.n],w=r.o.map((x,i)=>i).filter(i=>r.o[i]!==q.a&&!r.gone.has(i));if(w.length<2)return;
 const i=w[Math.floor(Math.random()*w.length)];r.gone.add(i);if(!TM)G.hints++;
 const b=document.querySelector(`.opt[data-i="${i}"]`);b.disabled=true;b.classList.add('no');hud();if(w.length<=2)$('hb').style.display='none'}
 function next(){run.n++;run.n<run.qs.length?show():solved()}
-function solved(){if(run.retry){door('✅ Juist! Kijk goed naar de tips en probeer opnieuw.');return}if(run.pz){const zi=run.zi,z=ZN[zi];G.dig[zi]=z.d;hud();
+function tipPz(i){run={i:-1,tp:i,qs:[TP[i]],n:0,pz:true,hdr:'🕵️ Tip '+(i+1)+' vrijspelen · doordenkvraag'};show()}
+function solved(){if(run.tp!==undefined){G.tips[run.tp]=1;door('🔓 Tip '+(run.tp+1)+' vrijgespeeld! Lees hem goed.');return}if(run.retry){door('✅ Juist! Kijk goed naar de tips en probeer opnieuw.');return}if(run.pz){const zi=run.zi,z=ZN[zi];G.dig[zi]=z.d;hud();
 $('app').innerHTML=`<div class="card c"><div class="big">🗝️</div><h1>Grote slot gekraakt!</h1><p>Het grote slot van <b>${z.n}</b> springt open.</p><div class="found">Je vindt een cijfer van de uitgangscode:<b>${z.d}</b><small>Het staat ook bovenaan bij je code.</small></div><button class="btn" onclick="map()">Terug naar de kaart</button></div>`;return}
 const i=run.i;G.done.add(i);const zi=ZN.findIndex(z=>z.r.includes(i)),z=ZN[zi];let extra='';
 if(z.r.every(k=>G.done.has(k)))extra=`<div class="found">Alle lokalen van “${z.n}” zijn open! Het <strong>grote slot</strong> 🗝️ is nu bereikbaar. Kraak het met één doordenkvraag.</div>`;
@@ -361,7 +413,7 @@ function door(msg){const left=3-G.tries;
 $('app').innerHTML=`<div class="card c"><h1>🔐 De kluisdeur</h1><p>Voer de 4 cijfers in de <b>juiste volgorde</b> in. Het zijn de cijfers die je in de zones gevonden hebt.</p>
 <div class="zl">${ZN.map((z,i)=>`<div>${z.em} ${z.n}: <b>${G.dig[i]===null?'?':G.dig[i]}</b></div>`).join('')}</div>
 <div class="tips"><b>🕵️ Tips van Professor Pythagoras</b><ol>
-${TIPS.map(t=>`<li>${t}</li>`).join('')}</ol></div>
+${TIPS.map((t,i)=>G.tips[i]||TM?`<li>${t}</li>`:`<li class="lk"><button class="tipbtn" onclick="tipPz(${i})">🔒 Tip ${i+1}: los een doordenkvraag op</button></li>`).join('')}</ol></div>
 <div class="safe"><div class="cells">${[0,1,2,3].map(()=>`<input class="cell" inputmode="numeric" maxlength="1" autocomplete="off">`).join('')}</div>
 <div class="sb">${DIAL}<button class="handle" onclick="tryCode()">Ontgrendel</button></div></div>
 <div class="fb" id="cm" style="${msg?'display:block':''}">${msg||''}</div>
@@ -389,9 +441,9 @@ function toff(){TM=false;hud();intro()}
 function tpanel(){hud();$('app').innerHTML=`<div class="card c"><div class="big">👩‍🏫</div><h1>Leerkrachtenpaneel</h1><p>Je hebt overal toegang. In de lokalen staat het juiste antwoord aangeduid met ✔ en er wordt niets geteld.</p>
 <div class="tgrid"><button class="btn" onclick="tover()">📖 Alle vragen en antwoorden</button><button class="btn" onclick="tcode()">🗝️ Code, tips en cijfers</button><button class="btn" onclick="topen()">🔓 Alle sloten openen</button><button class="btn" onclick="tgo(map)">🗺️ Naar de kaart</button><button class="btn" onclick="tgo(door)">🔐 Naar de kluisdeur</button><button class="btn alt" onclick="toff()">Leerkrachtenmodus verlaten</button></div></div>`}
 function tcode(){$('app').innerHTML=`<div class="card c"><div class="big">🗝️</div><h1>De code: ${CODE}</h1><div class="zl">${ZN.map(z=>`<div>${z.em} ${z.n}: <b>${z.d}</b></div>`).join('')}</div><div class="tips"><b>Tips</b><ol>${TIPS.map(t=>`<li>${t}</li>`).join('')}</ol></div><p style="text-align:left">Redenering: de 4 is het enige even cijfer en heeft maar één buur, dus staat hij vooraan of achteraan. Hij staat op een even plaats, dus op plaats 4. De 9 staat op plaats 3. Voor de 7 en de 1 blijven plaats 1 en 2 over. De 1 staat niet vooraan, dus eerst de 7 en dan de 1.</p><button class="btn alt" onclick="tpanel()">⬅ Terug naar het paneel</button></div>`}
-const qh=qs=>qs.map((q,k)=>`<div class="tq"><div class="q">${k+1}. ${fq(q.q)}</div>${q.f?`<div class="fig">${q.f}</div>`:''}<div class="opts tv">${[q.a,...q.w].map((o,j)=>`<div class="opt${j==0?' ok':''}">${o}${j==0?' ✔':''}</div>`).join('')}</div><div class="fb good" style="display:block">${q.e}${q.x?`<div class="fig">${q.x}</div>`:''}</div></div>`).join('');
+const qh=qs=>qs.map((q,k)=>`<div class="tq"><div class="q">${k+1}. ${fq(q.q)}</div>${q.f?`<div class="fig">${q.f}</div>`:''}${q.ok?`<div class="rm">✍️ kan ook als typvraag: ${q.ok.join(' / ')}</div>`:''}${q.h?`<div class="rm">💡 Tip: ${q.h}</div>`:''}<div class="opts tv">${[q.a,...q.w].map((o,j)=>`<div class="opt${j==0?' ok':''}">${o}${j==0?' ✔':''}</div>`).join('')}</div><div class="fb good" style="display:block">${q.e}${q.x?`<div class="fig">${q.x}</div>`:''}</div></div>`).join('');
 function tover(){const L=[],sec=(t,qs)=>{L.push(qs);return `<details data-k="${L.length-1}"><summary>${t} <small>(${qs.length} vragen)</small></summary><div class="qb"></div></details>`};
-const html=ZN.map((z,zi)=>`<h2 class="zh">${z.em} ${z.n} · cijfer ${z.d}</h2>`+z.r.map(i=>sec(T[i].n,T[i].q)).join('')+sec('🗝️ Het grote slot (doordenkvraag)',[PZ[zi]])).join('')+`<h2 class="zh">🚨 Doordenkvragen na een foute code</h2>`+sec('Alle doordenkvragen',RP);
+const html=ZN.map((z,zi)=>`<h2 class="zh">${z.em} ${z.n} · cijfer ${z.d}</h2>`+z.r.map(i=>sec(T[i].n,T[i].q)).join('')+sec('🗝️ Het grote slot (doordenkvraag)',[PZ[zi]])).join('')+`<h2 class="zh">🚨 Doordenkvragen na een foute code</h2>`+sec('Alle doordenkvragen',RP)+`<h2 class="zh">🕵️ Doordenkvragen om de tips vrij te spelen</h2>`+sec('Tip 1 tot 4',TP);
 $('app').innerHTML=`<div class="card"><h1>📖 Alle vragen en antwoorden</h1><p>Klik een lokaal open. Het juiste antwoord staat bovenaan met ✔. Bij de kijklijnen zie je onderaan ook de kijklijnen.</p><button class="btn alt" onclick="tpanel()">⬅ Terug naar het paneel</button></div>${html}<div class="c"><button class="btn alt" onclick="tpanel()">⬅ Terug naar het paneel</button></div>`;
 document.querySelectorAll('details').forEach(d=>{d.ontoggle=()=>{if(d.open&&!d.dataset.r){d.dataset.r=1;d.querySelector('.qb').innerHTML=qh(L[+d.dataset.k])}}})}
 
