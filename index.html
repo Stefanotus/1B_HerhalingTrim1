@@ -390,8 +390,8 @@ $('app').innerHTML=`<div class="card"><div class="rm">${r.hdr||T[r.i].n+' · slo
 ${ty?TYP(q):`<div class="opts">${o.map((x,i)=>`<button class="opt${TM&&x===q.a?' tch':''}" data-i="${i}">${x}</button>`).join('')}</div>`}
 <div class="fb" id="fb"></div>
 <div class="c"><button class="btn alt" id="hb" onclick="hint()">💡 Hint (wordt geteld)</button> <button class="btn" id="nx" style="display:none" onclick="next()">Volgende ➜</button></div></div>`;
-if(o.length<3)$('hb').style.display='none';
-document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b));if(ty){$('hb').style.display='';$('ty').focus();$('ty').onkeydown=e=>{if(e.key==='Enter')tcheckA()}}}
+if(o.length<3||!(r.pz||r.retry))$('hb').style.display='none';
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b));if(ty){if(r.pz||r.retry)$('hb').style.display='';$('ty').focus();$('ty').onkeydown=e=>{if(e.key==='Enter')tcheckA()}}}
 function pick(b){const r=run,q=r.qs[r.n],i=+b.dataset.i,f=$('fb');f.style.display='block';
 if(r.o[i]===q.a){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');
 f.className='fb good';f.innerHTML='✅ Juist! '+q.e+(q.x?`<div class="fig"><b>Zo liggen de kijklijnen:</b><br>${q.x}</div>`:'');$('nx').style.display='inline-block';$('hb').style.display='none';$('nx').focus()}
